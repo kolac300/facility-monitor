@@ -1,0 +1,12 @@
+{
+  "name": "facility-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "node api/gateway.ts",
+    "web": "npm --prefix web run dev",
+    "web:aws": "npm --prefix web run dev -- --mode aws",
+    "build:api": "node web/node_modules/rolldown/bin/cli.mjs api/handler.ts --platform node --format esm --file api/dist/index.mjs",
+    "build:web": "npm --prefix web run build"
+  }
+}

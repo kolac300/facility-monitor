@@ -1,0 +1,51 @@
+# On every push to main: build the project and deploy it to AWS.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # manual run button on GitHub
+
+permissions:
+  contents: read
+  id-token: write # lets the job get temporary AWS credentials, no keys stored in GitHub
+
+concurrency: deploy # never run two deploys at the same time
+
+env:
+  AWS_REGION: eu-north-1
+  FUNCTION: getReadings
+  BUCKET: facility-monitor-web-4821
+
+jobs:
+  deploy:
+    if: vars.AWS_ROLE_ARN != '' # skip until the AWS role is set up
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # 1. Check and build. If this fails, nothing is deployed.
+      - run: npm ci --prefix web
+      - run: npm --prefix web run typecheck
+      - run: npm run build:api
+      - run: npm run build:web
+
+      # 2. Log in to AWS with temporary credentials
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 3. Backend -> Lambda
+      - run: |
+          zip -j lambda.zip api/dist/index.mjs
+          aws lambda update-function-code --function-name "$FUNCTION" --zip-file fileb://lambda.zip --query LastModified
+          aws lambda wait function-updated-v2 --function-name "$FUNCTION"
+
+      # 4. Frontend -> S3. Hashed files first (cached for a year), index.html last (no cache).
+      - run: |
+          aws s3 cp web/dist/assets "s3://$BUCKET/assets" --recursive --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp web/dist/index.html "s3://$BUCKET/index.html" --cache-control "no-cache"
