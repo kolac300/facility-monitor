@@ -45,19 +45,19 @@ export default function App() {
 
   return (
     <main style={{ fontFamily: 'sans-serif', maxWidth: 900, margin: '40px auto' }}>
-      <h1>Температура на складе WAW1</h1>
+      <h1>Temperature at facility WAW1</h1>
 
       {[1, 7, 30].map((d) => (
         <button key={d} onClick={() => setDays(d)} disabled={d === days} style={{ marginRight: 8 }}>
-          {d} дн.
+          {d} {d === 1 ? 'day' : 'days'}
         </button>
       ))}
 
-      {error && <p role="alert">Ошибка: {error}</p>}
-      {!data && !error && <p>Загрузка…</p>}
+      {error && <p role="alert">Error: {error}</p>}
+      {!data && !error && <p>Loading…</p>}
       {data && (
         <p>
-          В базе {data.rawCount} показаний, в браузер пришло {data.points.length} точек.
+          {data.rawCount} raw readings, {data.points.length} points sent to the browser.
         </p>
       )}
 
