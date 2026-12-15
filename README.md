@@ -28,7 +28,8 @@ npm run web:aws   # frontend on http://localhost:5173, uses the real API in AWS
 1. You click "30 days". `App.tsx` calls `fetch('/api/readings?days=30')` with a token.
 2. The proxy (CloudFront) sees `/api` and forwards the request to the API Gateway.
 3. The gateway calls the Lambda.
-4. The Lambda takes 8640 raw readings and downsamples them to 298 averages.
+4. The Lambda takes 8640 raw readings and keeps about 300: the lowest and the
+   highest one from each chunk, so short spikes stay visible.
 5. The JSON goes back and `App.tsx` draws the chart.
 
 ## Deploy

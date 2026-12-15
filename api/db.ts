@@ -18,6 +18,11 @@ export function getReadings(facility: string, days: number): Reading[] {
     const hoursAgo = (now - time) / HOUR;
     if (hoursAgo <= 20 && hoursAgo > 14) return { time, temp: null };
 
+    // Two test incidents, 10 minutes each: a jump 5 hours ago and a drop 3 days ago.
+    const minutesAgo = (now - time) / 60_000;
+    if (minutesAgo === 300 || minutesAgo === 295) return { time, temp: 40 };
+    if (minutesAgo === 4320 || minutesAgo === 4315) return { time, temp: 2 };
+
     const dayWave = 4 * Math.sin((time / (24 * HOUR)) * 2 * Math.PI); // warmer during the day
     const noise = Math.sin(time / 700_000) * 0.8;
     return { time, temp: Number((base + dayWave + noise).toFixed(2)) };
